@@ -1,0 +1,14 @@
+# Compiled binaries & build artifacts
+*.exe
+*.out
+*.o
+*.obj
+*.pdb
+*.ilk
+a.out
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
