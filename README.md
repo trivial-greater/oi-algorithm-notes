@@ -1,22 +1,31 @@
 # OI Algorithm Notes：洛谷算法刷题笔记与 C++ 模板库
 
-记录 OI / 算法竞赛（信息学奥赛与洛谷刷题）的核心算法笔记、易错点复盘，以及可直接 AC 的 C++ 模板代码。
+记录 OI / 算法竞赛（信息学奥赛与洛谷刷题）的核心算法笔记、真实踩坑复盘，以及全部经 `g++ -std=c++17 -O2 -Wall -Wextra` 编译和样例验证的 AC 级 C++ 模板代码。
 
 ---
 
 ## 目录导航
 
 ### 一、专题学习笔记（`docs/`）
-1. **[分治算法专题（Divide & Conquer）](./docs/01-divide-and-conquer.md)**
+
+1. **[01. 分治算法专题（Divide & Conquer）](./docs/01-divide-and-conquer.md)**
    - 分治五大经典模型：快排划分（快速选择）、归并合并计数、二维四分构造、逆向折半映射、区间跨中线合并
-   - 覆盖题目：`P1923`、`P1908`、`P1228`、`P3612`、`P1115`（附推荐刷题顺序与真实踩坑复盘）
-2. **[线段树专题（Segment Tree）](./docs/02-segment-tree.md)**
+   - 覆盖题目：`P1923`、`P1908`、`P1228`、`P3612`、`P1115`
+2. **[02. 线段树专题（Segment Tree）](./docs/02-segment-tree.md)**
    - 从无懒标记入门（`P1531`）→ 单加法懒标记（`P3372`）→ 乘加双懒标记（`P3373`）
-   - “先乘后加”双标记分配律推导、统一 `apply` / 分离 `lamul + laadd` 写法与 6 大高频 Bug 避坑清单
+   - “先乘后加”双标记分配律推导与 6 大高频 Bug 避坑清单
+3. **[03. 倍增专题：ST 表、LCA 与图上倍增](./docs/03-binary-lifting-st-lca.md)**
+   - 静态 RMQ 的 $O(1)$ 查询（`P3865`）、树上倍增 LCA（`P3379`）、图上路径倍增 + Floyd（`P1613`）
+4. **[04. 二分答案、实数二分与防溢出快速幂](./docs/04-binary-search-and-fast-pow.md)**
+   - 二分答案解耦思路（`P1843`）、秦九韶 + 固定次数实数二分（`P1024`）、带上限防溢出快速幂（`P8813`）与真实溢出反例复盘
+5. **[05. 贪心经典模型与反悔贪心专题](./docs/05-greedy-and-regret-greedy.md)**
+   - 穿身等价（`P1007`）、差分贪心（`P5019`）、双轨并行（`P1095`）、前缀最低价加油（`P9749`）、大根堆 DDL 反悔贪心（`P4053`）及反悔条件踩坑复盘
+6. **[06. 二维前缀和、网格搜索、Trie 与可行性背包](./docs/06-prefix-sum-search-knapsack.md)**
+   - 二维前缀和（`P2004`、`P1387`）、$(a+1)\times(b+1)$ 格点图 DFS + 对称性优化（`P4537`）、三维球体多源 BFS（`P3958`）、0-1 背包与 `bitset` 压位（`P2347`）、Trie 前缀链（`P1481`）
 
 ---
 
-### 二、精选洛谷题单与 C++ 模板（`templates/`）
+### 二、精选洛谷题单与 C++ 模板（`templates/`，共 19 题）
 
 | 题号与链接 | 难度 | 专题 | 核心套路 | C++ 模板 |
 | :--- | :---: | :---: | :--- | :--- |
@@ -26,15 +35,32 @@
 | [P3612 Secret Cow Code S](https://www.luogu.com.cn/problem/P3612) | 普及- | 分治 | 倍增字符串逆向坐标映射 | [`P3612_secret_cow_code.cpp`](./templates/P3612_secret_cow_code.cpp) |
 | [P1115 最大子段和](https://www.luogu.com.cn/problem/P1115) | 普及- | 分治 | 区间跨中线分治合并（$O(n\log n)$） | [`P1115_max_subarray_dc.cpp`](./templates/P1115_max_subarray_dc.cpp) |
 | [P3373 【模板】线段树 2](https://www.luogu.com.cn/problem/P3373) | 普及+/提高 | 线段树 | 乘加双懒标记（先乘后加 + 全程取模） | [`P3373_segment_tree_mul_add.cpp`](./templates/P3373_segment_tree_mul_add.cpp) |
+| [P3865 【模板】ST 表](https://www.luogu.com.cn/problem/P3865) | 普及/提高- | 倍增 | 静态 RMQ，$O(n\log n)$ 建表 / $O(1)$ 查询 | [`P3865_st_table_rmq.cpp`](./templates/P3865_st_table_rmq.cpp) |
+| [P3379 【模板】最近公共祖先（LCA）](https://www.luogu.com.cn/problem/P3379) | 普及+/提高 | 倍增 | 树上倍增拉平深度 + 同步上跳 | [`P3379_lca_binary_lifting.cpp`](./templates/P3379_lca_binary_lifting.cpp) |
+| [P1613 跑路](https://www.luogu.com.cn/problem/P1613) | 普及+/提高 | 倍增 | 路径长度 $2^k$ 倍增建边 + Floyd 最短路 | [`P1613_binary_lifting_floyd.cpp`](./templates/P1613_binary_lifting_floyd.cpp) |
+| [P1843 奶牛晒衣服](https://www.luogu.com.cn/problem/P1843) | 普及/提高- | 二分答案 | 自然风干与机器解耦 + `check(t)` 单调验证 | [`P1843_binary_search_answer.cpp`](./templates/P1843_binary_search_answer.cpp) |
+| [P1024 一元三次方程求解](https://www.luogu.com.cn/problem/P1024) | 普及- | 实数二分 | 秦九韶求值 + 固定 100 次迭代防死循环 | [`P1024_cubic_equation_bsearch.cpp`](./templates/P1024_cubic_equation_bsearch.cpp) |
+| [P8813 [CSP-J 2022] 乘方](https://www.luogu.com.cn/problem/P8813) | 入门 | 快速幂 | 先右移 `b` 再判 `a*a > 1e9`，严防乘法溢出 | [`P8813_fast_pow_overflow_guard.cpp`](./templates/P8813_fast_pow_overflow_guard.cpp) |
+| [P9749 [CSP-J 2023] 公路](https://www.luogu.com.cn/problem/P9749) | 普及- | 贪心 | 前缀最低油价跳板 + 余油里程结转 | [`P9749_greedy_refuel.cpp`](./templates/P9749_greedy_refuel.cpp) |
+| [P4053 [JSOI2007] 建筑抢修](https://www.luogu.com.cn/problem/P4053) | 普及+/提高 | 反悔贪心 | 按 DDL 升序 + 大根堆先入后弹最长耗时 | [`P4053_regret_greedy_ddl.cpp`](./templates/P4053_regret_greedy_ddl.cpp) |
+| [P2004 领地选择](https://www.luogu.com.cn/problem/P2004) | 普及- | 前缀和 | 二维前缀和（注意 `+1` 偏移与 `-1e18` 初值） | [`P2004_2d_prefix_sum.cpp`](./templates/P2004_2d_prefix_sum.cpp) |
+| [P4537 [CQOI2007] 矩形](https://www.luogu.com.cn/problem/P4537) | 提高+/省选- | 网格搜索 | 格点图分割线 DFS + 上下左右对称减半 | [`P4537_grid_vertex_dfs.cpp`](./templates/P4537_grid_vertex_dfs.cpp) |
+| [P3958 [NOIP 2017] 奶酪](https://www.luogu.com.cn/problem/P3958) | 普及/提高- | 搜索/BFS | 三维球体相交多源 BFS + `unsigned long long` 防溢出 | [`P3958_3d_spheres_bfs.cpp`](./templates/P3958_3d_spheres_bfs.cpp) |
+| [P2347 [NOIP 1996] 砝码称重](https://www.luogu.com.cn/problem/P2347) | 普及- | 背包 DP | 0-1 可行性背包的 `bitset` 压位优化 | [`P2347_knapsack_bitset.cpp`](./templates/P2347_knapsack_bitset.cpp) |
+| [P1481 魔族密码](https://www.luogu.com.cn/problem/P1481) | 普及- | 字符串 | Trie 字典树统计前缀词链最大长度 | [`P1481_trie_prefix_chain.cpp`](./templates/P1481_trie_prefix_chain.cpp) |
 
 ---
 
 ### 三、通用刷题铁律（C++）
 
-- **快读防 TLE**：当 $n \ge 10^5$（如 `P1923` $n=5\times 10^6$、`P3373` $n,q=10^5$）时，`main()` 开头务必加上：
+- **快读防 TLE**：当 $n \ge 10^5$ 或读入量 $\ge 10^6$（如 `P1923`、`P3865`、`P2004`、`P3373`）时，`main()` 开头务必加上：
   ```cpp
   ios::sync_with_stdio(false);
   cin.tie(nullptr);
   ```
-- **防溢出**：求和/逆序对/快速幂/倍增位置（$N \le 10^{18}$）默认开 `long long`。
+- **防溢出与极值初值**：
+  - 求和 / 逆序对 / 乘积 / 倍增位置默认开 `long long`；三维坐标差平方和可达 $1.2 \times 10^{19}$ 时升级为 `unsigned long long`（`P3958`）。
+  - 含负数求最大值初值统一用 **`-1e18`**（`P1115`、`P2004`），切勿只写 `0` 或 `-1e9`。
+- **正整数向上取整**：统一写 `(x + b - 1) / b`，避免浮点精度误差与整除多加 1（`P1843`、`P9749`）。
+- **DFS 标记回溯规范**：优先在 `dfs(u)` **入口标记、出口回溯**，避免调用方（尤其是 `main()` 首次进入）漏标或漏清（`P4537`）。
 - **递归边界**：遇到特判很繁琐的出口（如 `len == 2`），优先检查能否**再往下退一层到最干净的空边界**（如 `if (len == 1) return;`）。
