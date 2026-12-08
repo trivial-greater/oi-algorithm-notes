@@ -22,10 +22,12 @@
    - 穿身等价（`P1007`）、差分贪心（`P5019`）、双轨并行（`P1095`）、前缀最低价加油（`P9749`）、大根堆 DDL 反悔贪心（`P4053`）及反悔条件踩坑复盘
 6. **[06. 二维前缀和、网格搜索、Trie 与可行性背包](./docs/06-prefix-sum-search-knapsack.md)**
    - 二维前缀和（`P2004`、`P1387`）、$(a+1)\times(b+1)$ 格点图 DFS + 对称性优化（`P4537`）、三维球体多源 BFS（`P3958`）、0-1 背包与 `bitset` 压位（`P2347`）、Trie 前缀链（`P1481`）
+7. **[07. 状压 DP 专题与字符串图建模 DFS](./docs/07-bitmask-dp-and-dfs.md)**
+   - 字符串最小重合预处理 + DFS 回溯（`P1019`）、状压 DP 位运算套路与阶段拓扑序铁律、TSP 集合路径模型（`P1433`）、棋盘逐行状压与合法状态预处理优化（`P1879`，4096 → 377）
 
 ---
 
-### 二、精选洛谷题单与 C++ 模板（`templates/`，共 19 题）
+### 二、精选洛谷题单与 C++ 模板（`templates/`，共 22 题）
 
 | 题号与链接 | 难度 | 专题 | 核心套路 | C++ 模板 |
 | :--- | :---: | :---: | :--- | :--- |
@@ -48,6 +50,9 @@
 | [P3958 [NOIP 2017] 奶酪](https://www.luogu.com.cn/problem/P3958) | 普及/提高- | 搜索/BFS | 三维球体相交多源 BFS + `unsigned long long` 防溢出 | [`P3958_3d_spheres_bfs.cpp`](./templates/P3958_3d_spheres_bfs.cpp) |
 | [P2347 [NOIP 1996] 砝码称重](https://www.luogu.com.cn/problem/P2347) | 普及- | 背包 DP | 0-1 可行性背包的 `bitset` 压位优化 | [`P2347_knapsack_bitset.cpp`](./templates/P2347_knapsack_bitset.cpp) |
 | [P1481 魔族密码](https://www.luogu.com.cn/problem/P1481) | 普及- | 字符串 | Trie 字典树统计前缀词链最大长度 | [`P1481_trie_prefix_chain.cpp`](./templates/P1481_trie_prefix_chain.cpp) |
+| [P1019 [NOIP 2000 提高组] 单词接龙](https://www.luogu.com.cn/problem/P1019) | 普及/提高- | 搜索/DFS | 最小重合长度贪心预处理 + 有向图每点最多走 2 次回溯 | [`P1019_word_chain_dfs.cpp`](./templates/P1019_word_chain_dfs.cpp) |
+| [P1433 吃奶酪](https://www.luogu.com.cn/problem/P1433) | 普及+/提高 | 状压 DP | TSP 集合路径最短路（`mask` 置外层保证拓扑序） | [`P1433_eat_cheese_tsp_dp.cpp`](./templates/P1433_eat_cheese_tsp_dp.cpp) |
+| [P1879 [USACO06NOV] Corn Fields G](https://www.luogu.com.cn/problem/P1879) | 普及+/提高 | 状压 DP | 棋盘逐行转移 + 合法行状态预处理（$4096 \to 377$） | [`P1879_corn_fields_bitmask_dp.cpp`](./templates/P1879_corn_fields_bitmask_dp.cpp) |
 
 ---
 
@@ -64,3 +69,6 @@
 - **正整数向上取整**：统一写 `(x + b - 1) / b`，避免浮点精度误差与整除多加 1（`P1843`、`P9749`）。
 - **DFS 标记回溯规范**：优先在 `dfs(u)` **入口标记、出口回溯**，避免调用方（尤其是 `main()` 首次进入）漏标或漏清（`P4537`）。
 - **递归边界**：遇到特判很繁琐的出口（如 `len == 2`），优先检查能否**再往下退一层到最干净的空边界**（如 `if (len == 1) return;`）。
+- **DP 阶段顺序与 `double` 初值防呆**：
+  - DP 最外层循环必须放**每转移一步必然严格递增的阶段变量**（如状压集合 `mask`、棋盘行号 `i`），切勿把会来回跳转的位置 `i` 放在最外层（`P1433`）。
+  - `double` 求最小值切勿用 `memset(dp, 0x3f, ...)`，应显式循环赋 `1e18`；状压初始化循环统一写 `mask < (1 << n)`，严防差一错误漏掉全集 `M = (1 << 15) - 1`（`P1433`）。
