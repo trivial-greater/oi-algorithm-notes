@@ -12,8 +12,8 @@
    - 分治五大经典模型：快排划分（快速选择）、归并合并计数、二维四分构造、逆向折半映射、区间跨中线合并
    - 覆盖题目：`P1923`、`P1908`、`P1228`、`P3612`、`P1115`
 2. **[02. 线段树专题（Segment Tree）](./docs/02-segment-tree.md)**
-   - 从无懒标记入门（`P1531`）→ 单加法懒标记（`P3372`）→ 乘加双懒标记（`P3373`）
-   - “先乘后加”双标记分配律推导与 6 大高频 Bug 避坑清单
+   - 从无懒标记入门（`P1531`）→ 单加法懒标记（`P3372`）→ 乘加双懒标记（`P3373`）→ 动态区间最大子段和（`P4513`）
+   - “先乘后加”双标记分配律推导、4 字段区间合并证明与高频 Bug 避坑清单
 3. **[03. 倍增专题：ST 表、LCA 与图上倍增](./docs/03-binary-lifting-st-lca.md)**
    - 静态 RMQ 的 $O(1)$ 查询（`P3865`）、树上倍增 LCA（`P3379`）、图上路径倍增 + Floyd（`P1613`）
 4. **[04. 二分答案、实数二分与防溢出快速幂](./docs/04-binary-search-and-fast-pow.md)**
@@ -27,7 +27,7 @@
 
 ---
 
-### 二、精选洛谷题单与 C++ 模板（`templates/`，共 22 题）
+### 二、精选洛谷题单与 C++ 模板（`templates/`，共 23 题）
 
 | 题号与链接 | 难度 | 专题 | 核心套路 | C++ 模板 |
 | :--- | :---: | :---: | :--- | :--- |
@@ -37,6 +37,7 @@
 | [P3612 Secret Cow Code S](https://www.luogu.com.cn/problem/P3612) | 普及- | 分治 | 倍增字符串逆向坐标映射 | [`P3612_secret_cow_code.cpp`](./templates/P3612_secret_cow_code.cpp) |
 | [P1115 最大子段和](https://www.luogu.com.cn/problem/P1115) | 普及- | 分治 | 区间跨中线分治合并（$O(n\log n)$） | [`P1115_max_subarray_dc.cpp`](./templates/P1115_max_subarray_dc.cpp) |
 | [P3373 【模板】线段树 2](https://www.luogu.com.cn/problem/P3373) | 普及+/提高 | 线段树 | 乘加双懒标记（先乘后加 + 全程取模） | [`P3373_segment_tree_mul_add.cpp`](./templates/P3373_segment_tree_mul_add.cpp) |
+| [P4513 小白逛公园](https://www.luogu.com.cn/problem/P4513) | 普及+/提高 | 线段树 | 动态区间最大子段和（4 字段区间合并） | [`P4513_segment_tree_max_subarray.cpp`](./templates/P4513_segment_tree_max_subarray.cpp) |
 | [P3865 【模板】ST 表](https://www.luogu.com.cn/problem/P3865) | 普及/提高- | 倍增 | 静态 RMQ，$O(n\log n)$ 建表 / $O(1)$ 查询 | [`P3865_st_table_rmq.cpp`](./templates/P3865_st_table_rmq.cpp) |
 | [P3379 【模板】最近公共祖先（LCA）](https://www.luogu.com.cn/problem/P3379) | 普及+/提高 | 倍增 | 树上倍增拉平深度 + 同步上跳 | [`P3379_lca_binary_lifting.cpp`](./templates/P3379_lca_binary_lifting.cpp) |
 | [P1613 跑路](https://www.luogu.com.cn/problem/P1613) | 普及+/提高 | 倍增 | 路径长度 $2^k$ 倍增建边 + Floyd 最短路 | [`P1613_binary_lifting_floyd.cpp`](./templates/P1613_binary_lifting_floyd.cpp) |

@@ -2,7 +2,7 @@
 
 ---
 
-## 一、线段树三阶成长路线
+## 一、线段树四阶成长路线
 
 1. **无懒标记骨架**：[P1531 I Hate It](https://www.luogu.com.cn/problem/P1531)（普及/提高-）
    - **操作**：单点 `max` 更新（仅当原值 `< B` 时更新）+ 区间求最大值；
@@ -12,8 +12,11 @@
    - **重点**：理解懒标记（`tag`）和 `pushdown`（下传欠账给左右儿子），将区间修改压到 $O(\log n)$；节点数组开 **`4 * N`**。
 3. **乘加双懒标记**：[P3373 【模板】线段树 2](https://www.luogu.com.cn/problem/P3373)（普及+/提高）
    - **操作**：`1 x y k` 区间乘 `k`、`2 x y k` 区间加 `k`、`3 x y` 区间求和 `% m`。
+4. **复杂信息区间合并**：[P4513 小白逛公园](https://www.luogu.com.cn/problem/P4513)（普及+/提高）
+   - **操作**：单点修改 + 动态查询任意区间 `[a, b]` 最大连续子段和（注意输入可能 `a > b`）；
+   - **重点**：无懒标记，靠 4 个闭环字段做 `pushup` / `query` 统一区间合并，直接衔接分治专题的 `P1115`！
 
-*(后续进阶推荐：[P3870 开关](https://www.luogu.com.cn/problem/P3870) 区间翻转懒标记、[P4513 小白逛公园](https://www.luogu.com.cn/problem/P4513) 维护动态区间最大子段和，直接衔接分治里的 `P1115`！)*
+*(后续进阶推荐：[P3870 开关](https://www.luogu.com.cn/problem/P3870) 区间异或翻转懒标记、[P2572 序列操作](https://www.luogu.com.cn/problem/P2572) 区间合并 + 懒标记综合。)*
 
 ---
 
@@ -85,3 +88,70 @@ $$x \;\longrightarrow\; x \times \text{mul} + \text{add}$$
    - 写成 `#define lc (p << 1)`、`#define rc (p << 1 | 1)`，避免位移运算符优先级低于加减引发隐蔽 Bug。
 
 完整可直接 AC 的代码见：[`templates/P3373_segment_tree_mul_add.cpp`](../templates/P3373_segment_tree_mul_add.cpp)
+
+---
+
+## 四、P4513 小白逛公园：动态区间最大子段和（4 字段区间合并）
+
+### 1. 节点含义与 4 个闭环字段
+
+线段树中**每个节点 `p` 只对自己管辖的区间 `[l, r]` 负责**，维护 4 个非空统计量：
+- `sum`：区间 `[l, r]` 内所有元素之和；
+- `lmax`：紧贴左端点 `l` 的最大前缀和（至少选 1 个）；
+- `rmax`：紧贴右端点 `r` 的最大后缀和（至少选 1 个）；
+- `tm`：区间 `[l, r]` 内的最大连续子段和（至少选 1 个）。
+
+### 2. 三类穷举证明（衔接 `P1115` 分治）
+
+把 `p` 的区间 `[l, r]` 从 `mid` 劈成左儿子 `A = [l, mid]` 与右儿子 `B = [mid+1, r]`。`[l, r]` 内任意一段连续子段 `[i, j]` 只有 **3 种不重不漏的位置关系**：
+1. 完全在左半 `A` 内 → 最大值为 **`A.tm`**；
+2. 完全在右半 `B` 内 → 最大值为 **`B.tm`**；
+3. 横跨中线（`i <= mid < j`）→ 必然拆成 `A` 的后缀 `[i, mid]` + `B` 的前缀 `[mid+1, j]`，左右独立取最大即 **`A.rmax + B.lmax`**！
+
+因此合并任意两个相邻区间 `A`、`B` 的公式构成完全自洽的闭环：
+```cpp
+// 重载三参数 pushup：原地只更新 4 个数据字段，不覆盖 u.l / u.r（将来加懒标记也不会误伤）
+void pushup(Node& u, const Node& A, const Node& B) {
+    u.sum  = A.sum + B.sum;
+    u.lmax = max(A.lmax, A.sum + B.lmax);
+    u.rmax = max(B.rmax, B.sum + A.rmax);
+    u.tm   = max({A.tm, B.tm, A.rmax + B.lmax});
+}
+void pushup(int p) { pushup(tr[p], tr[lc], tr[rc]); }
+```
+
+### 3. `query` 必须返回 `Node` 并复用合并（三分支防哨兵溢出）
+
+查询区间 `[x, y]` 跨越节点中线时，同样会产生跨中线的最大子段，因此 `query` 不能只返回 `int` 取 `max`，必须返回 `Node` 并调用同一套合并逻辑：
+```cpp
+Node query(int p, int x, int y) {
+    int l = tr[p].l, r = tr[p].r;
+    if (l >= x && r <= y) return tr[p];
+    int mid = (l + r) >> 1;
+    if (y <= mid) return query(lc, x, y);           // 全在左边，直接返回
+    if (x > mid)  return query(rc, x, y);           // 全在右边，直接返回
+    Node res{};
+    pushup(res, query(lc, x, y), query(rc, x, y));  // 横跨中线，复用同一套 pushup
+    return res;
+}
+```
+> 写成 `y <= mid` / `x > mid` / 跨中线三分支的好处：**每一步返回的都是真实非空子区间**，无需构造 `-INF` 哨兵空节点，彻底杜绝哨兵相加溢出坑。
+
+### 4. ⚠️ P4513 真实踩坑全复盘（6 大 Bug 清单）
+
+1. **❌ `pushup` 只比 `max(lc.tm, rc.tm, sum)`，漏掉跨中线半截拼接**
+   - 反例：`A = [-10, 5]`、`B = [6, -10]`，整段和只有 `-9`，但跨中线 `[5, 6] = 11`；必须维护 `lmax`、`rmax` 并比较 `A.rmax + B.lmax`。
+2. **❌ `query` 只返回 `int` 取左右 `max`**
+   - 就算 `pushup` 改对了，查询区间横跨中线时一样会漏掉 `左后缀 + 右前缀`；必须返回 `Node` 并在回溯时 `pushup` 合并。
+3. **❌ `query` 误删递归出口 `if (l >= x && r <= y) return tr[p];`**
+   - 会一路向下递归进未初始化的空节点导致死循环 / 越界 RE。
+4. **❌ `build` 叶子节点初始化少写两个字段**
+   - `struct Node` 扩展到 6 个字段后，仍写 `tr[p] = {l, r, num[l], num[l]};` 会让所有叶子的 `lmax = rmax = 0`，直接导致全错；必须写齐 6 项 `{l, r, num[l], num[l], num[l], num[l]}`。
+5. **❌ `modify` 叶子只改了 `sum` 和 `tm`，漏改 `lmax` 和 `rmax`**
+   - 单点修改后 `lmax`/`rmax` 停留在旧值，后续所有跨中线合并全部算错；叶子处 4 个统计量必须同步赋值 `s`。
+6. **⚠️ 细节防翻车**：
+   - 判断全覆盖写成单 `&`（`l >= x & r <= y`）应改为逻辑与 `&&`；
+   - 题目查询操作 `1 a b` **可能给出 `a > b`**，务必先 `if (a > b) swap(a, b);`；
+   - $n \le 5 \times 10^5$ 必加快读，且节点里 `l, r` 用 `int`、4 个统计量用 `long long` 兼顾防溢出与内存（约 80 MB）。
+
+完整可直接 AC 的代码见：[`templates/P4513_segment_tree_max_subarray.cpp`](../templates/P4513_segment_tree_max_subarray.cpp)
