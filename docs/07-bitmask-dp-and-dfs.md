@@ -11,6 +11,7 @@
 | [P1019 [NOIP 2000 提高组] 单词接龙](https://www.luogu.com.cn/problem/P1019) | 字符串预处理 + DFS | 最小合法重合长度贪心 $\to$ 有向图每点最多走 2 次最长路 | 搜索（原题弱数据） |
 | [P1433 吃奶酪](https://www.luogu.com.cn/problem/P1433) | 状压 DP（TSP 模型） | `dp[mask][i]` 集合路径最短路（从 $(0,0)$ 出发不返回） | $O(n^2 \cdot 2^n)$ |
 | [P1879 [USACO06NOV] Corn Fields G](https://www.luogu.com.cn/problem/P1879) | 状压 DP（棋盘逐行） | 预处理合法行状态（$4096 \to 377$）+ 虚拟第 0 行逐行转移 | $O(M \cdot |\text{valid}|^2)$ |
+| [P8687 [蓝桥杯 2019 省 A] 糖果](https://www.luogu.com.cn/problem/P8687) | 状压 DP（集合覆盖） | 每包糖果压成 `bag[i]` + 0-1 背包按位或转移求最少包数 | $O(N \cdot 2^M)$ |
 
 *(进阶巩固路线：[P1171 售货员的难题](https://www.luogu.com.cn/problem/P1171) 标准 TSP 回到起点 $n \le 20$ $\to$ [P1896 [SCOI2005] 互不侵犯](https://www.luogu.com.cn/problem/P1896) 棋盘带国王个数与斜向冲突 $\to$ [P2704 [NOI2001] 炮兵阵地](https://www.luogu.com.cn/problem/P2704) 跨两行依赖 + 滚动数组优化。)*
 
@@ -109,3 +110,23 @@
   - 累加：`dp[i][cur] = (dp[i][cur] + dp[i - 1][prev]) % MOD`。
 
 完整模板见：[`templates/P1879_corn_fields_bitmask_dp.cpp`](../templates/P1879_corn_fields_bitmask_dp.cpp)
+
+---
+
+### 4. P8687 [蓝桥杯 2019 省 A] 糖果（状压 DP + 0-1 背包集合覆盖）
+
+- **模型识别**：$N \le 100$ 包糖果，$M \le 20$ 种口味（$2^{20} \approx 1.05 \times 10^6$，经典状压信号），求凑齐全部 $M$ 种口味所需的最少包数。
+- **状态与输入压缩**：
+  - 将第 `i` 包糖果包含的口味压成二进制掩码：`bag[i] |= (1 << (x - 1))`；
+  - `dp[mask]` 表示凑出口味集合 `mask` 所需的最少糖果包数；初始化 `dp[0] = 0`，其余 `INF = 0x3f3f3f3f`。
+- **0-1 背包转移**：外层枚举每包糖果 `i = 1..n`，内层倒序枚举当前已凑集合 `mask = fullMask..0`：
+  ```cpp
+  if (dp[mask] == INF) continue;
+  int nxt = mask | bag[i];
+  dp[nxt] = min(dp[nxt], dp[mask] + 1);
+  ```
+- **要点**：
+  1. 跳过不可达状态 `dp[mask] == INF` 既避免溢出又能大量剪枝；
+  2. 目标答案是 `dp[(1 << m) - 1]`，若仍为 `INF` 说明某种口味在所有糖果包中从未出现，输出 `-1`。
+
+完整模板见：[`templates/P8687_candy_bitmask_dp.cpp`](../templates/P8687_candy_bitmask_dp.cpp)

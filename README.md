@@ -9,11 +9,11 @@
 ### 一、专题学习笔记（`docs/`）
 
 1. **[01. 分治算法专题（Divide & Conquer）](./docs/01-divide-and-conquer.md)**
-   - 分治五大经典模型：快排划分（快速选择）、归并合并计数、二维四分构造、逆向折半映射、区间跨中线合并
-   - 覆盖题目：`P1923`、`P1908`、`P1228`、`P3612`、`P1115`
+   - 分治经典模型：快排划分（快速选择）、归并合并计数、二维四分构造、逆向折半映射、区间跨中线合并、剥洋葱分层坐标映射
+   - 覆盖题目：`P1923`、`P1908`、`P1228`、`P3612`、`P1115`、`P2239`
 2. **[02. 线段树专题（Segment Tree）](./docs/02-segment-tree.md)**
-   - 从无懒标记入门（`P1531`）→ 单加法懒标记（`P3372`）→ 乘加双懒标记（`P3373`）→ 动态区间最大子段和（`P4513`）
-   - “先乘后加”双标记分配律推导、4 字段区间合并证明与高频 Bug 避坑清单
+   - 从无懒标记入门（`P1531`）→ 单加法懒标记（`P3372`）→ 乘加双懒标记（`P3373`）→ 复杂区间合并三连（`P4513` 最大子段和、`CF380C` 括号匹配、`P6492` 最长交替子串）
+   - “先乘后加”双标记分配律推导、虚拟节点 `query` 连续性证明与高频 Bug 避坑清单
 3. **[03. 倍增专题：ST 表、LCA 与图上倍增](./docs/03-binary-lifting-st-lca.md)**
    - 静态 RMQ 的 $O(1)$ 查询（`P3865`）、树上倍增 LCA（`P3379`）、图上路径倍增 + Floyd（`P1613`）
 4. **[04. 二分答案、实数二分与防溢出快速幂](./docs/04-binary-search-and-fast-pow.md)**
@@ -23,11 +23,11 @@
 6. **[06. 二维前缀和、网格搜索、Trie 与可行性背包](./docs/06-prefix-sum-search-knapsack.md)**
    - 二维前缀和（`P2004`、`P1387`）、$(a+1)\times(b+1)$ 格点图 DFS + 对称性优化（`P4537`）、三维球体多源 BFS（`P3958`）、0-1 背包与 `bitset` 压位（`P2347`）、Trie 前缀链（`P1481`）
 7. **[07. 状压 DP 专题与字符串图建模 DFS](./docs/07-bitmask-dp-and-dfs.md)**
-   - 字符串最小重合预处理 + DFS 回溯（`P1019`）、状压 DP 位运算套路与阶段拓扑序铁律、TSP 集合路径模型（`P1433`）、棋盘逐行状压与合法状态预处理优化（`P1879`，4096 → 377）
+   - 字符串最小重合预处理 + DFS 回溯（`P1019`）、状压 DP 位运算套路与阶段拓扑序铁律、TSP 集合路径模型（`P1433`）、棋盘逐行状压预处理优化（`P1879`，4096 → 377）、0-1 背包集合覆盖（`P8687`）
 
 ---
 
-### 二、精选洛谷题单与 C++ 模板（`templates/`，共 23 题）
+### 二、精选洛谷题单与 C++ 模板（`templates/`，共 27 题）
 
 | 题号与链接 | 难度 | 专题 | 核心套路 | C++ 模板 |
 | :--- | :---: | :---: | :--- | :--- |
@@ -36,8 +36,11 @@
 | [P1228 地毯填补问题](https://www.luogu.com.cn/problem/P1228) | 普及/提高- | 分治 | 二维棋盘四分 + 中心补 L 毯 | [`P1228_carpet_divide_conquer.cpp`](./templates/P1228_carpet_divide_conquer.cpp) |
 | [P3612 Secret Cow Code S](https://www.luogu.com.cn/problem/P3612) | 普及- | 分治 | 倍增字符串逆向坐标映射 | [`P3612_secret_cow_code.cpp`](./templates/P3612_secret_cow_code.cpp) |
 | [P1115 最大子段和](https://www.luogu.com.cn/problem/P1115) | 普及- | 分治 | 区间跨中线分治合并（$O(n\log n)$） | [`P1115_max_subarray_dc.cpp`](./templates/P1115_max_subarray_dc.cpp) |
+| [P2239 [NOIP 2014 普及组] 螺旋矩阵](https://www.luogu.com.cn/problem/P2239) | 普及- | 分治/递推 | 剥洋葱分层公式 $O(1)$ 坐标定位 | [`P2239_spiral_matrix_layer.cpp`](./templates/P2239_spiral_matrix_layer.cpp) |
 | [P3373 【模板】线段树 2](https://www.luogu.com.cn/problem/P3373) | 普及+/提高 | 线段树 | 乘加双懒标记（先乘后加 + 全程取模） | [`P3373_segment_tree_mul_add.cpp`](./templates/P3373_segment_tree_mul_add.cpp) |
-| [P4513 小白逛公园](https://www.luogu.com.cn/problem/P4513) | 普及+/提高 | 线段树 | 动态区间最大子段和（4 字段区间合并） | [`P4513_segment_tree_max_subarray.cpp`](./templates/P4513_segment_tree_max_subarray.cpp) |
+| [P4513 小白逛公园](https://www.luogu.com.cn/problem/P4513) | 提高+/省选- | 线段树 | 动态区间最大子段和（4 字段区间合并） | [`P4513_segment_tree_max_subarray.cpp`](./templates/P4513_segment_tree_max_subarray.cpp) |
+| [CF380C Sereja and Brackets](https://www.luogu.com.cn/problem/CF380C) | 普及+/提高 | 线段树 | 虚拟节点 `query` + 左右有序括号抵消 | [`CF380C_segment_tree_brackets.cpp`](./templates/CF380C_segment_tree_brackets.cpp) |
+| [P6492 [COCI 2010/2011 #6] STEP](https://www.luogu.com.cn/problem/P6492) | 普及+/提高 | 线段树 | 单点翻转 + 左右端点字符连续交替段合并 | [`P6492_segment_tree_step.cpp`](./templates/P6492_segment_tree_step.cpp) |
 | [P3865 【模板】ST 表](https://www.luogu.com.cn/problem/P3865) | 普及/提高- | 倍增 | 静态 RMQ，$O(n\log n)$ 建表 / $O(1)$ 查询 | [`P3865_st_table_rmq.cpp`](./templates/P3865_st_table_rmq.cpp) |
 | [P3379 【模板】最近公共祖先（LCA）](https://www.luogu.com.cn/problem/P3379) | 普及+/提高 | 倍增 | 树上倍增拉平深度 + 同步上跳 | [`P3379_lca_binary_lifting.cpp`](./templates/P3379_lca_binary_lifting.cpp) |
 | [P1613 跑路](https://www.luogu.com.cn/problem/P1613) | 普及+/提高 | 倍增 | 路径长度 $2^k$ 倍增建边 + Floyd 最短路 | [`P1613_binary_lifting_floyd.cpp`](./templates/P1613_binary_lifting_floyd.cpp) |
@@ -54,6 +57,7 @@
 | [P1019 [NOIP 2000 提高组] 单词接龙](https://www.luogu.com.cn/problem/P1019) | 普及/提高- | 搜索/DFS | 最小重合长度贪心预处理 + 有向图每点最多走 2 次回溯 | [`P1019_word_chain_dfs.cpp`](./templates/P1019_word_chain_dfs.cpp) |
 | [P1433 吃奶酪](https://www.luogu.com.cn/problem/P1433) | 普及+/提高 | 状压 DP | TSP 集合路径最短路（`mask` 置外层保证拓扑序） | [`P1433_eat_cheese_tsp_dp.cpp`](./templates/P1433_eat_cheese_tsp_dp.cpp) |
 | [P1879 [USACO06NOV] Corn Fields G](https://www.luogu.com.cn/problem/P1879) | 普及+/提高 | 状压 DP | 棋盘逐行转移 + 合法行状态预处理（$4096 \to 377$） | [`P1879_corn_fields_bitmask_dp.cpp`](./templates/P1879_corn_fields_bitmask_dp.cpp) |
+| [P8687 [蓝桥杯 2019 省 A] 糖果](https://www.luogu.com.cn/problem/P8687) | 普及+/提高 | 状压 DP | 0-1 背包集合覆盖（`dp[mask \| bag[i]]` 最少包数） | [`P8687_candy_bitmask_dp.cpp`](./templates/P8687_candy_bitmask_dp.cpp) |
 
 ---
 

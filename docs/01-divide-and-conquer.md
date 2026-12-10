@@ -13,6 +13,7 @@
 | **二维四分构造** | 十字劈成 4 块，**中心补一块制造同构子问题** | [P1228 地毯填补问题](https://www.luogu.com.cn/problem/P1228) | $O(4^k)$ |
 | **逆向折半映射** | 规模过大存不下，把目标坐标**一层层倒推回初始串** | [P3612 Secret Cow Code S](https://www.luogu.com.cn/problem/P3612) | $O(\log N)$ |
 | **区间跨中线分治** | 答案 = $\max(\text{左半}, \text{右半}, \text{跨中线})$ | [P1115 最大子段和](https://www.luogu.com.cn/problem/P1115) | $O(n\log n)$ |
+| **剥洋葱分层映射** | 算外围完整圈数 $t$，直接 $O(1)$ 跳过外层定位单点 | [P2239 螺旋矩阵](https://www.luogu.com.cn/problem/P2239) | $O(1)$ |
 
 *(延伸练习：[P1226 快速幂](https://www.luogu.com.cn/problem/P1226)、[P1498 南蛮图腾](https://www.luogu.com.cn/problem/P1498)、[P1010 幂次方](https://www.luogu.com.cn/problem/P1010)、[P1257 / P1429 平面最近点对](https://www.luogu.com.cn/problem/P1257)。)*
 
@@ -108,3 +109,15 @@
 - **避坑**：数组可能全为负数，**`lmax` 和 `rmax` 必须初始化为极小值 `-1e18`，不能初始化为 `0`**！
 
 完整模板见：[`templates/P1115_max_subarray_dc.cpp`](../templates/P1115_max_subarray_dc.cpp)
+
+---
+
+### 6. P2239 [NOIP 2014 普及组] 螺旋矩阵（剥洋葱 $O(1)$ 坐标映射）
+
+- **核心直觉**：$n \le 30000$，暴力模拟建矩阵会直接 MLE/TLE；观察同心方环结构，目标格 $(x, y)$ 外围完整绕过的圈数为：
+  $$t = \min(x - 1,\ y - 1,\ n - x,\ n - y)$$
+- **两行关键公式**：
+  - 外围 $t$ 圈的总格数 = 大正方形减内正方形：$n^2 - (n - 2t)^2 = 4t(n - t)$，因此当前圈左上角 $(t+1, t+1)$ 的起始编号为 **`st = 1 + 4 * t * (n - t)`**；
+  - 当前圈边长为 **`len = n - 2 * t`**，四条边（上、右、下、左）每条贡献 `len - 1` 步，直接按坐标落点四分支算出答案（用 `long long` 防 `4*t*(n-t)` 乘法溢出）。
+
+完整模板见：[`templates/P2239_spiral_matrix_layer.cpp`](../templates/P2239_spiral_matrix_layer.cpp)

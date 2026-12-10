@@ -12,11 +12,12 @@
    - **重点**：理解懒标记（`tag`）和 `pushdown`（下传欠账给左右儿子），将区间修改压到 $O(\log n)$；节点数组开 **`4 * N`**。
 3. **乘加双懒标记**：[P3373 【模板】线段树 2](https://www.luogu.com.cn/problem/P3373)（普及+/提高）
    - **操作**：`1 x y k` 区间乘 `k`、`2 x y k` 区间加 `k`、`3 x y` 区间求和 `% m`。
-4. **复杂信息区间合并**：[P4513 小白逛公园](https://www.luogu.com.cn/problem/P4513)（普及+/提高）
-   - **操作**：单点修改 + 动态查询任意区间 `[a, b]` 最大连续子段和（注意输入可能 `a > b`）；
-   - **重点**：无懒标记，靠 4 个闭环字段做 `pushup` / `query` 统一区间合并，直接衔接分治专题的 `P1115`！
+4. **复杂信息区间合并（虚拟节点 `query` + `merge`）**：
+   - [P4513 小白逛公园](https://www.luogu.com.cn/problem/P4513)（提高+/省选-）：单点修改 + 动态区间最大子段和（4 字段合并）；
+   - [CF380C Sereja and Brackets](https://www.luogu.com.cn/problem/CF380C)（普及+/提高）：静态区间最长合法括号子序列（左右有序抵消，深化虚拟节点 `query` 理解）；
+   - [P6492 [COCI 2010/2011 #6] STEP](https://www.luogu.com.cn/problem/P6492)（普及+/提高）：单点翻转 + 最长交替子串（连续段 + 左右端点字符拼接）。
 
-*(后续进阶推荐：[P3870 开关](https://www.luogu.com.cn/problem/P3870) 区间异或翻转懒标记、[P2572 序列操作](https://www.luogu.com.cn/problem/P2572) 区间合并 + 懒标记综合。)*
+*(后续进阶推荐：[P3870 开关](https://www.luogu.com.cn/problem/P3870) 区间异或翻转懒标记、[P1503 鬼子进村](https://www.luogu.com.cn/problem/P1503) 连续完好区间维护、[P7706 文文的摄影布置](https://www.luogu.com.cn/problem/P7706) 三元组无懒标记合并、[P2572 序列操作](https://www.luogu.com.cn/problem/P2572) 区间合并 + 懒标记综合。)*
 
 ---
 
@@ -155,3 +156,84 @@ Node query(int p, int x, int y) {
    - $n \le 5 \times 10^5$ 必加快读，且节点里 `l, r` 用 `int`、4 个统计量用 `long long` 兼顾防溢出与内存（约 80 MB）。
 
 完整可直接 AC 的代码见：[`templates/P4513_segment_tree_max_subarray.cpp`](../templates/P4513_segment_tree_max_subarray.cpp)
+
+---
+
+## 五、深度剖析：`node query` 的“虚拟节点”本质与连续性证明
+
+很多复杂线段树题的 `query` 长这样：
+```cpp
+Node query(int p, int x, int y) {
+    int l = tr[p].l, r = tr[p].r;
+    if (l >= x && r <= y) return tr[p];
+    int mid = (l + r) >> 1;
+    if (x > mid)  return query(rc, x, y);
+    if (y <= mid) return query(lc, x, y);
+    return merge(query(lc, x, y), query(rc, x, y));
+}
+```
+三个常见核心直觉一次讲透：
+1. **核心本质——构造“虚拟节点”**：树中 `tr[]` 永远不会新建 `[x, y]` 节点；`query` 只是借出覆盖 `[x, y]` 的 $O(\log n)$ 个预制真实节点，在函数栈上用 `merge` 临时拼装出一个字段含义与真实节点完全等价的**虚拟 `[x, y]` 节点**返回，取完答案即毁。
+2. **为什么 `merge(左, 右)` 拼出来的区间永远严格连续？**
+   - 对任意节点 `[l, r]`，`query` 返回的结果永远严格对应交集 $[\max(l, x),\ \min(r, y)]$。
+   - 能走到 `merge` 必然同时满足 $x \le \text{mid}$ 且 $y \ge \text{mid} + 1$：
+     - 左分支的交集右端点必卡死在 $\text{mid}$：$[\max(l, x),\ \text{mid}]$；
+     - 右分支的交集左端点必卡死在 $\text{mid} + 1$：$[\text{mid} + 1,\ \min(r, y)]$。
+   - 两者差刚好为 $1$，**绝无断层、绝无重叠**，因此只要不把 `lc` / `rc` 参数写反，合并永远无缝衔接。
+3. **与归并排序的关系**：两者同源（二分分治 + 自底向上 `merge`），但归并排序每次遍历整棵树且 `merge` 代价为 $O(\text{len})$；线段树把分治树实体化缓存在 `tr[]` 中，`query` 通过完全包含与单边剪枝把查询压到 $O(\log n)$。
+
+---
+
+## 六、CF380C Sereja and Brackets：括号序列虚拟节点合并
+
+### 1. 为什么只需存 3 个整数？
+对任意括号串，只要把内部能匹配的 `()` 全部消干净，剩下的落单括号**必然形成固定队形 `)))...(((...`**（先一堆 `)`，后一堆 `(`——因为只要还有 `(` 在 `)` 左边就能继续消）。因此每个节点只需存：
+- `mlen`：内部已配对成功的括号对数（最终长度乘 `2`）；
+- `rl`：消完后剩余未匹配的 `(` 数量；
+- `rr`：消完后剩余未匹配的 `)` 数量。
+
+### 2. 合并公式与两大常见疑惑澄清
+把左区间 `A` 和右区间 `B` 肩并肩拼起：`A.rr` 与 `B.rl` 背靠背朝外永不配对，只有 `A` 尾巴的 `(` 与 `B` 开头的 `)` 面对面撞上：
+```cpp
+int par = min(A.rl, B.rr);
+tmp.mlen = A.mlen + B.mlen + par;
+tmp.rr   = A.rr + B.rr - par;
+tmp.rl   = A.rl - par + B.rl;
+```
+- **疑惑 1：`(A.rl - par)` 和 `B.rl` 中间不是隔着 `B.rr` 吗？**
+  - 因为 `par = min(A.rl, B.rr)`，打完一架**至少有一方归零**：若 `A.rl > B.rr`，中间的 `B.rr` 已彻底清零，两坨 `(` 无缝合并；若 `A.rl <= B.rr`，`A.rl - par = 0`，直接退化为 `B.rl`。
+- **疑惑 2：`A` 剩下的 `(` 物理上不在最右端也行吗？**
+  - 行！括号匹配允许嵌套（`(` + `[合法括号]` + `)` 依然合法），已经配好对的括号相当于“透明空气”，落单的 `(` 跨过已配对括号照样可与更右边的 `)` 嵌套配对（如 `( () () )`）。
+
+### 3. ⚠️ CF380C 真实踩坑复盘
+1. **❌ `main()` 里忘调 `build(1, 1, n)`**：树内全 0，所有查询输出 0。
+2. **❌ `query` 单边分支忘记递归**：误写 `if (x > mid) return tr[rc];` 会直接把整个右子树区间返回，必须写 `return query(rc, x, y);`。
+3. **❌ 忘记将匹配对数乘 `2`**：题目求的是最长合法子序列**长度**（字符数），`par` 是对数，合并或输出时必须 `* 2`。
+4. **⚠️ 内存与 IO 优化**：$n \le 10^6, m \le 10^5$ 必加快读，且用 `int` 即可（全开 `long long` 会使 `tr[4e6]` 飙到 ~160 MB）。
+
+完整可直接 AC 的代码见：[`templates/CF380C_segment_tree_brackets.cpp`](../templates/CF380C_segment_tree_brackets.cpp)
+
+---
+
+## 七、P6492 [COCI 2010/2011 #6] STEP：连续段与端点字符合并
+
+### 1. 节点设计与合并逻辑
+维护一个 `L`/`R` 串（0/1 表示），支持单点翻转并随时查询整串最长交替子串长度。节点保存：
+- `numl, numr`：区间最左 / 最右端字符；
+- `maxl, maxr`：紧贴左端点 / 右端点的最长交替子串长度；
+- `ret`：整个区间内的最长交替子串长度。
+
+合并 `A` 与 `B` 时，先看交界处能否拼接 `canLink = (A.numr != B.numl)`：
+```cpp
+tmp.ret  = max({A.ret, B.ret, canLink ? A.maxr + B.maxl : 0});
+tmp.maxl = (A.maxl == A.r - A.l + 1 && canLink) ? A.maxl + B.maxl : A.maxl;
+tmp.maxr = (B.maxr == B.r - B.l + 1 && canLink) ? B.maxr + A.maxr : B.maxr;
+```
+每次单点翻转后直接输出 `tr[1].ret` 即可。
+
+### 2. ⚠️ P6492 真实踩坑复盘（3 大高频 Bug）
+1. **❌ `tmp.ret` 误写成 `max({A.maxl, B.maxr, ...})`**：漏掉了子区间内部不靠边的最长段，必须是 `max({A.ret, B.ret, ...})`！
+2. **❌ `modify` 二分边界写成 `if (x >= mid) modify(rc, x)`**：左儿子管辖 `[l, mid]`、右儿子管辖 `[mid + 1, r]`，`x == mid` 时必须进左儿子，条件必须是 **`x > mid`**（否则 `x == mid` 错进右子树导致死递归 / RE）。
+3. **❌ `int query()` 函数无 `return` 语句**：声明返回 `int` 却只 `cout` 不 `return`，在 `-O2` 下属于未定义行为（UB），应改为 `void` 或直接输出 `tr[1].ret`。
+
+完整可直接 AC 的代码见：[`templates/P6492_segment_tree_step.cpp`](../templates/P6492_segment_tree_step.cpp)
