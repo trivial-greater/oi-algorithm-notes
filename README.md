@@ -24,10 +24,12 @@
    - 二维前缀和（`P2004`、`P1387`）、$(a+1)\times(b+1)$ 格点图 DFS + 对称性优化（`P4537`）、三维球体多源 BFS（`P3958`）、0-1 背包与 `bitset` 压位（`P2347`）、Trie 前缀链（`P1481`）
 7. **[07. 状压 DP 专题与字符串图建模 DFS](./docs/07-bitmask-dp-and-dfs.md)**
    - 字符串最小重合预处理 + DFS 回溯（`P1019`）、状压 DP 位运算套路与阶段拓扑序铁律、TSP 集合路径模型（`P1433`）、棋盘逐行状压预处理优化（`P1879`，4096 → 377）、0-1 背包集合覆盖（`P8687`）
+8. **[08. DAG 拓扑 DP、前缀和分离变量、取模结论与二路归并](./docs/08-dag-dp-prefix-hash-and-merge.md)**
+   - DAG 拓扑排序 DP 与负权/不可达避坑（`P1807`）、前缀和分离变量 + 哈希表（`P1114`）、排序去重余数严格次大值结论（`P5682`）、瑞士轮局部有序 $O(n)$ 归并（`P1309`）与 `std::merge` / `std::inplace_merge` 速查
 
 ---
 
-### 二、精选洛谷题单与 C++ 模板（`templates/`，共 27 题）
+### 二、精选洛谷题单与 C++ 模板（`templates/`，共 31 题）
 
 | 题号与链接 | 难度 | 专题 | 核心套路 | C++ 模板 |
 | :--- | :---: | :---: | :--- | :--- |
@@ -58,6 +60,10 @@
 | [P1433 吃奶酪](https://www.luogu.com.cn/problem/P1433) | 普及+/提高 | 状压 DP | TSP 集合路径最短路（`mask` 置外层保证拓扑序） | [`P1433_eat_cheese_tsp_dp.cpp`](./templates/P1433_eat_cheese_tsp_dp.cpp) |
 | [P1879 [USACO06NOV] Corn Fields G](https://www.luogu.com.cn/problem/P1879) | 普及+/提高 | 状压 DP | 棋盘逐行转移 + 合法行状态预处理（$4096 \to 377$） | [`P1879_corn_fields_bitmask_dp.cpp`](./templates/P1879_corn_fields_bitmask_dp.cpp) |
 | [P8687 [蓝桥杯 2019 省 A] 糖果](https://www.luogu.com.cn/problem/P8687) | 普及+/提高 | 状压 DP | 0-1 背包集合覆盖（`dp[mask \| bag[i]]` 最少包数） | [`P8687_candy_bitmask_dp.cpp`](./templates/P8687_candy_bitmask_dp.cpp) |
+| [P1807 最长路](https://www.luogu.com.cn/problem/P1807) | 普及/提高- | DAG DP / 拓扑排序 | 全入度 0 入队降入度 + `vis[]` 隔离不可达转移（$O(n+m)$） | [`P1807_dag_longest_path.cpp`](./templates/P1807_dag_longest_path.cpp) |
+| [P1114 “非常男女”计划](https://www.luogu.com.cn/problem/P1114) | 普及- | 前缀和 + 哈希表 | 等式分离变量（`0` 视作 `-1`）+ 哈希表记录首次出现位置（$O(n)$） | [`P1114_balanced_subarray_hash.cpp`](./templates/P1114_balanced_subarray_hash.cpp) |
+| [P5682 [CSP-J2019 江西] 次大值](https://www.luogu.com.cn/problem/P5682) | 普及/提高- | 排序 / 数论 | 排序去重 + 严格次大余数 $\max(a_{m-2}, a_m \bmod a_{m-1})$ | [`P5682_second_max_mod.cpp`](./templates/P5682_second_max_mod.cpp) |
+| [P1309 [NOIP2011 普及组] 瑞士轮](https://www.luogu.com.cn/problem/P1309) | 普及/提高- | 排序 / 归并 | 初始 `sort` + 每轮胜败分组 `std::merge` 线性归并（$O(n\log n + rn)$） | [`P1309_swiss_round_merge.cpp`](./templates/P1309_swiss_round_merge.cpp) |
 
 ---
 
@@ -77,3 +83,7 @@
 - **DP 阶段顺序与 `double` 初值防呆**：
   - DP 最外层循环必须放**每转移一步必然严格递增的阶段变量**（如状压集合 `mask`、棋盘行号 `i`），切勿把会来回跳转的位置 `i` 放在最外层（`P1433`）。
   - `double` 求最小值切勿用 `memset(dp, 0x3f, ...)`，应显式循环赋 `1e18`；状压初始化循环统一写 `mask < (1 << n)`，严防差一错误漏掉全集 `M = (1 << 15) - 1`（`P1433`）。
+- **C++ 运算符优先级与 STL 细节防坑**：
+  - **三目运算符 `?:` 优先级低于 `+` / `-` / 位运算**：参与运算时一律整体加括号，如 `f[i-1] + (x ? 1 : -1)`（`P1114`）。
+  - **`unordered_map` 查重**：绝不用 `if (mp[key])`（会误杀合法值 `0` 并插入默认值），统一用 `mp.count(key)` 且配合 `mp.reserve(n + 1)` 提速（`P1114`）。
+  - **自定义 `cmp` 规范**：比较函数参数务必加 `const` 引用（`const T& a, const T& b`），避免 `std::merge` 等 STL 算法传常引用时编译报错（`P1309`）。
