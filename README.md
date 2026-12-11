@@ -26,10 +26,12 @@
    - 字符串最小重合预处理 + DFS 回溯（`P1019`）、状压 DP 位运算套路与阶段拓扑序铁律、TSP 集合路径模型（`P1433`）、棋盘逐行状压预处理优化（`P1879`，4096 → 377）、0-1 背包集合覆盖（`P8687`）
 8. **[08. DAG 拓扑 DP、前缀和分离变量、取模结论与二路归并](./docs/08-dag-dp-prefix-hash-and-merge.md)**
    - DAG 拓扑排序 DP 与负权/不可达避坑（`P1807`）、前缀和分离变量 + 哈希表（`P1114`）、排序去重余数严格次大值结论（`P5682`）、瑞士轮局部有序 $O(n)$ 归并（`P1309`）与 `std::merge` / `std::inplace_merge` 速查
+9. **[09. 排序 + 后缀最值、一维差分与 CCF CSP 认证速查](./docs/09-suffix-max-difference-array-and-csp.md)**
+   - 固定一维排序 + 倒序维护后缀最大值（`P1158`）、主客互换反解区间 + 一维差分与负下标截断避坑（`P16663`）、OI/IOI/ACM/CF/乐多赛制对比与大学生 CCF CSP 认证备考速查
 
 ---
 
-### 二、精选洛谷题单与 C++ 模板（`templates/`，共 31 题）
+### 二、精选洛谷题单与 C++ 模板（`templates/`，共 33 题）
 
 | 题号与链接 | 难度 | 专题 | 核心套路 | C++ 模板 |
 | :--- | :---: | :---: | :--- | :--- |
@@ -64,6 +66,8 @@
 | [P1114 “非常男女”计划](https://www.luogu.com.cn/problem/P1114) | 普及- | 前缀和 + 哈希表 | 等式分离变量（`0` 视作 `-1`）+ 哈希表记录首次出现位置（$O(n)$） | [`P1114_balanced_subarray_hash.cpp`](./templates/P1114_balanced_subarray_hash.cpp) |
 | [P5682 [CSP-J2019 江西] 次大值](https://www.luogu.com.cn/problem/P5682) | 普及/提高- | 排序 / 数论 | 排序去重 + 严格次大余数 $\max(a_{m-2}, a_m \bmod a_{m-1})$ | [`P5682_second_max_mod.cpp`](./templates/P5682_second_max_mod.cpp) |
 | [P1309 [NOIP2011 普及组] 瑞士轮](https://www.luogu.com.cn/problem/P1309) | 普及/提高- | 排序 / 归并 | 初始 `sort` + 每轮胜败分组 `std::merge` 线性归并（$O(n\log n + rn)$） | [`P1309_swiss_round_merge.cpp`](./templates/P1309_swiss_round_merge.cpp) |
+| [P1158 [NOIP 2010 普及组] 导弹拦截](https://www.luogu.com.cn/problem/P1158) | 普及- | 排序 / 后缀最值 | 按到系统 1 距离平方升序 + 倒序动态维护系统 2 后缀最大值（$O(n\log n)$） | [`P1158_missile_interception_suffix_max.cpp`](./templates/P1158_missile_interception_suffix_max.cpp) |
+| [P16663 [CSPro 25] 出行计划](https://www.luogu.com.cn/problem/P16663) | 普及- | 差分 / 前缀和 | 反解合法查询区间 $[t-k-c+1,\; t-k]$ + 截断负下标后一维差分统计（$O(n+V+m)$） | [`P16663_travel_plan_difference_array.cpp`](./templates/P16663_travel_plan_difference_array.cpp) |
 
 ---
 
@@ -87,3 +91,7 @@
   - **三目运算符 `?:` 优先级低于 `+` / `-` / 位运算**：参与运算时一律整体加括号，如 `f[i-1] + (x ? 1 : -1)`（`P1114`）。
   - **`unordered_map` 查重**：绝不用 `if (mp[key])`（会误杀合法值 `0` 并插入默认值），统一用 `mp.count(key)` 且配合 `mp.reserve(n + 1)` 提速（`P1114`）。
   - **自定义 `cmp` 规范**：比较函数参数务必加 `const` 引用（`const T& a, const T& b`），避免 `std::merge` 等 STL 算法传常引用时编译报错（`P1309`）。
+- **关联数据打包与差分/平方防坑**：
+  - **排序必须打包关联字段**：不要开多个平行数组再靠下标互查，优先用 `struct` 或 `pair` 打包一起排序，从根源消灭排序后下标混用（`P1158`、`P1309`）。
+  - **整数平方禁用 `pow()`**：`pow(x, 2)` 返回 `double` 有精度风险，一律手写 `x * x` 并注意升级 `long long`（`P1158`）。
+  - **差分数组先判边界再写入**：反解区间 $[l, r]$ 后务必先判 `if (r < 1) continue;` 并做 `l = max(1, l)`，严防负下标越界踩坏相邻全局变量或漏计前缀和（`P16663`）。
