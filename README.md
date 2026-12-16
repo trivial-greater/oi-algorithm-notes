@@ -28,10 +28,12 @@
    - DAG 拓扑排序 DP 与负权/不可达避坑（`P1807`）、前缀和分离变量 + 哈希表（`P1114`）、排序去重余数严格次大值结论（`P5682`）、瑞士轮局部有序 $O(n)$ 归并（`P1309`）与 `std::merge` / `std::inplace_merge` 速查
 9. **[09. 排序 + 后缀最值、一维差分与 CCF CSP 认证速查](./docs/09-suffix-max-difference-array-and-csp.md)**
    - 固定一维排序 + 倒序维护后缀最大值（`P1158`）、主客互换反解区间 + 一维差分与负下标截断避坑（`P16663`）、OI/IOI/ACM/CF/乐多赛制对比与大学生 CCF CSP 认证备考速查
+10. **[10. 二分答案边界精析、扩展域并查集、二分图染色与计挑赛国赛速查](./docs/10-binary-search-boundary-dsu-and-bipartite.md)**
+    - 二分答案 `i - bk > d` vs `i - bk == d` 三重 Bug 复盘与 `(len - 1) / d` 整除插点（`P3853`）、`2N` 扩展域并查集与零基础二分图 BFS 黑白染色双解精讲（`P1525`）、全国高校计算机能力挑战赛国赛备考速查
 
 ---
 
-### 二、精选洛谷题单与 C++ 模板（`templates/`，共 33 题）
+### 二、精选洛谷题单与 C++ 模板（`templates/`，共 35 题 · 36 份模板）
 
 | 题号与链接 | 难度 | 专题 | 核心套路 | C++ 模板 |
 | :--- | :---: | :---: | :--- | :--- |
@@ -68,6 +70,8 @@
 | [P1309 [NOIP2011 普及组] 瑞士轮](https://www.luogu.com.cn/problem/P1309) | 普及/提高- | 排序 / 归并 | 初始 `sort` + 每轮胜败分组 `std::merge` 线性归并（$O(n\log n + rn)$） | [`P1309_swiss_round_merge.cpp`](./templates/P1309_swiss_round_merge.cpp) |
 | [P1158 [NOIP 2010 普及组] 导弹拦截](https://www.luogu.com.cn/problem/P1158) | 普及- | 排序 / 后缀最值 | 按到系统 1 距离平方升序 + 倒序动态维护系统 2 后缀最大值（$O(n\log n)$） | [`P1158_missile_interception_suffix_max.cpp`](./templates/P1158_missile_interception_suffix_max.cpp) |
 | [P16663 [CSPro 25] 出行计划](https://www.luogu.com.cn/problem/P16663) | 普及- | 差分 / 前缀和 | 反解合法查询区间 $[t-k-c+1,\; t-k]$ + 截断负下标后一维差分统计（$O(n+V+m)$） | [`P16663_travel_plan_difference_array.cpp`](./templates/P16663_travel_plan_difference_array.cpp) |
+| [P3853 [TJOI2007] 路标设置](https://www.luogu.com.cn/problem/P3853) | 普及- | 二分答案 | 二分最大间距 `d` + 区间插点 `(len - 1) / d`（$O(n\log L)$） | [`P3853_road_signs_bsearch.cpp`](./templates/P3853_road_signs_bsearch.cpp) |
+| [P1525 [NOIP 2010 提高组] 关押罪犯](https://www.luogu.com.cn/problem/P1525) | 普及+/提高 | 扩展域并查集 / 二分图 | 解法一：按怨气降序 + `2N` 敌人域并查集（$O(M\log M)$）；解法二：二分答案 + BFS 二染色 | [`P1525_prisoners_extended_dsu.cpp`](./templates/P1525_prisoners_extended_dsu.cpp) · [`P1525_prisoners_bsearch_bipartite.cpp`](./templates/P1525_prisoners_bsearch_bipartite.cpp) |
 
 ---
 
@@ -95,3 +99,6 @@
   - **排序必须打包关联字段**：不要开多个平行数组再靠下标互查，优先用 `struct` 或 `pair` 打包一起排序，从根源消灭排序后下标混用（`P1158`、`P1309`）。
   - **整数平方禁用 `pow()`**：`pow(x, 2)` 返回 `double` 有精度风险，一律手写 `x * x` 并注意升级 `long long`（`P1158`）。
   - **差分数组先判边界再写入**：反解区间 $[l, r]$ 后务必先判 `if (r < 1) continue;` 并做 `l = max(1, l)`，严防负下标越界踩坏相邻全局变量或漏计前缀和（`P16663`）。
+- **二分答案边界、扩展域并查集与二分图染色防坑**：
+  - **区间等距插点数为 `(len - 1) / d`**：不是 `len / d`（整除边界如 `len=6, d=3` 只需 1 个点）；且逐格模拟判定须用 `i - bk == d` 而非 `i - bk > d`（`P3853`）。
+  - **扩展域并查集与二分图下界**：敌人域数组必须开 **`2 * N + 5`**；二分图染色外层必须 `for (int i = 1; i <= n; i++)` 扫完所有连通块，答案可能为 `0` 时二分左边界务必从 `l = 0` 开始（`P1525`）。
