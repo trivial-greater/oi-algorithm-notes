@@ -30,10 +30,12 @@
    - 固定一维排序 + 倒序维护后缀最大值（`P1158`）、主客互换反解区间 + 一维差分与负下标截断避坑（`P16663`）、OI/IOI/ACM/CF/乐多赛制对比与大学生 CCF CSP 认证备考速查
 10. **[10. 二分答案边界精析、扩展域并查集、二分图染色与计挑赛国赛速查](./docs/10-binary-search-boundary-dsu-and-bipartite.md)**
     - 二分答案 `i - bk > d` vs `i - bk == d` 三重 Bug 复盘与 `(len - 1) / d` 整除插点（`P3853`）、`2N` 扩展域并查集与零基础二分图 BFS 黑白染色双解精讲（`P1525`）、全国高校计算机能力挑战赛国赛备考速查
+11. **[11. 一次不等式可行域、网格八连通 BFS、树上 DFS 序与网络流概念入门](./docs/11-inequality-grid-bfs-tree-dfs-and-network-flow.md)**
+    - 线性插值 + 一次不等式整数可行域及 5 处真实踩坑复盘（`P1023`）、扫雷 3bv 八连通 Flood Fill BFS 防爆栈（`P4961`）、二叉树 4 种存储方式对比与遍历（`B3642`）、树上 DFS 序最早/最晚位置及双向边/多测 `memset` 避坑、网络流与费用流零基础概念与洛谷刷题路线（`P3376`、`P3381`、`P3386`、`P2756`）
 
 ---
 
-### 二、精选洛谷题单与 C++ 模板（`templates/`，共 35 题 · 36 份模板）
+### 二、精选洛谷题单与 C++ 模板（`templates/`，共 39 题 · 40 份模板）
 
 | 题号与链接 | 难度 | 专题 | 核心套路 | C++ 模板 |
 | :--- | :---: | :---: | :--- | :--- |
@@ -72,6 +74,10 @@
 | [P16663 [CSPro 25] 出行计划](https://www.luogu.com.cn/problem/P16663) | 普及- | 差分 / 前缀和 | 反解合法查询区间 $[t-k-c+1,\; t-k]$ + 截断负下标后一维差分统计（$O(n+V+m)$） | [`P16663_travel_plan_difference_array.cpp`](./templates/P16663_travel_plan_difference_array.cpp) |
 | [P3853 [TJOI2007] 路标设置](https://www.luogu.com.cn/problem/P3853) | 普及- | 二分答案 | 二分最大间距 `d` + 区间插点 `(len - 1) / d`（$O(n\log L)$） | [`P3853_road_signs_bsearch.cpp`](./templates/P3853_road_signs_bsearch.cpp) |
 | [P1525 [NOIP 2010 提高组] 关押罪犯](https://www.luogu.com.cn/problem/P1525) | 普及+/提高 | 扩展域并查集 / 二分图 | 解法一：按怨气降序 + `2N` 敌人域并查集（$O(M\log M)$）；解法二：二分答案 + BFS 二染色 | [`P1525_prisoners_extended_dsu.cpp`](./templates/P1525_prisoners_extended_dsu.cpp) · [`P1525_prisoners_bsearch_bipartite.cpp`](./templates/P1525_prisoners_bsearch_bipartite.cpp) |
+| [P1023 [NOIP 2000 普及组] 税收与补贴问题](https://www.luogu.com.cn/problem/P1023) | 普及- | 数学 / 不等式 | 线性插值补全销量表 + $Ax \ge B$ 纯整数上下取整求可行域（$O(V)$） | [`P1023_tax_subsidy_inequality.cpp`](./templates/P1023_tax_subsidy_inequality.cpp) |
+| [P4961 小埋与扫雷](https://www.luogu.com.cn/problem/P4961) | 普及- | 网格搜索 / BFS | 雷/空格/数字分类 + 八连通 BFS 统计“空” + 孤立数字计数（$O(nm)$） | [`P4961_minesweeper_3bv_bfs.cpp`](./templates/P4961_minesweeper_3bv_bfs.cpp) |
+| [B3642 二叉树的遍历](https://www.luogu.com.cn/problem/B3642) | 入门 | 二叉树 | 静态数组存左右儿子 + 前/中/后序递归遍历（$O(n)$） | [`B3642_binary_tree_traversal.cpp`](./templates/B3642_binary_tree_traversal.cpp) |
+| 树上 DFS 序最早/最晚访问位置（多测通用） | 普及- | 树上 DFS | 双向边 + `fa` 判回头；`fast = depth`，`late = n - sz + 1`（$O(\sum n)$） | [`tree_dfs_order_earliest_latest.cpp`](./templates/tree_dfs_order_earliest_latest.cpp) |
 
 ---
 
@@ -102,3 +108,7 @@
 - **二分答案边界、扩展域并查集与二分图染色防坑**：
   - **区间等距插点数为 `(len - 1) / d`**：不是 `len / d`（整除边界如 `len=6, d=3` 只需 1 个点）；且逐格模拟判定须用 `i - bk == d` 而非 `i - bk > d`（`P3853`）。
   - **扩展域并查集与二分图下界**：敌人域数组必须开 **`2 * N + 5`**；二分图染色外层必须 `for (int i = 1; i <= n; i++)` 扫完所有连通块，答案可能为 `0` 时二分左边界务必从 `l = 0` 开始（`P1525`）。
+- **不等式取整、大网格搜索与树上多测防坑**：
+  - **禁止对整数除法套 `ceil`/`floor`**：`ceil(B / A)` 会先截断成整数，必须先转浮点或手写纯整数 `ceil_div`/`floor_div`；且区间收紧为 `lo = max`、`hi = min`（`P1023`）。
+  - **大网格 Flood Fill 优先 BFS**：$1000 \times 1000$ 网格连通块用队列 BFS 防递归爆栈，且按题意严格区分 4 方向与 8 方向（`P4961`）。
+  - **树边默认双向 + 多测禁用全量 `memset`**：无向树边一律建双向边并在 DFS 中传 `fa`；多测严禁 `memset(..., sizeof ...)` 清空大数组，改按 `1 .. n` 局部清空或直接赋值覆盖。
