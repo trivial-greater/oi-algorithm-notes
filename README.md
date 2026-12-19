@@ -32,10 +32,12 @@
     - 二分答案 `i - bk > d` vs `i - bk == d` 三重 Bug 复盘与 `(len - 1) / d` 整除插点（`P3853`）、`2N` 扩展域并查集与零基础二分图 BFS 黑白染色双解精讲（`P1525`）、全国高校计算机能力挑战赛国赛备考速查
 11. **[11. 一次不等式可行域、网格八连通 BFS、树上 DFS 序与网络流概念入门](./docs/11-inequality-grid-bfs-tree-dfs-and-network-flow.md)**
     - 线性插值 + 一次不等式整数可行域及 5 处真实踩坑复盘（`P1023`）、扫雷 3bv 八连通 Flood Fill BFS 防爆栈（`P4961`）、二叉树 4 种存储方式对比与遍历（`B3642`）、树上 DFS 序最早/最晚位置及双向边/多测 `memset` 避坑、网络流与费用流零基础概念与洛谷刷题路线（`P3376`、`P3381`、`P3386`、`P2756`）
+12. **[12. 双路径对角线 DP、嵌套区间差分与双指针专题](./docs/12-diagonal-dp-difference-array-and-two-pointers.md)**
+    - 双路径对角线 DP 与非方阵 `s - m` vs `s - n` 真实反例复盘（`P1006`）、嵌套区间套娃递减链直觉证明与开区间去重差分（`P2879`）、双指针四大经典模型（`P1638` 同向滑动窗口、`P1094` 左右对撞、`P3029` 坐标排序滑窗、`P3143` 双指针 + 后缀最值拼接）及高频踩坑复盘
 
 ---
 
-### 二、精选洛谷题单与 C++ 模板（`templates/`，共 39 题 · 40 份模板）
+### 二、精选洛谷题单与 C++ 模板（`templates/`，共 45 题 · 46 份模板）
 
 | 题号与链接 | 难度 | 专题 | 核心套路 | C++ 模板 |
 | :--- | :---: | :---: | :--- | :--- |
@@ -78,6 +80,12 @@
 | [P4961 小埋与扫雷](https://www.luogu.com.cn/problem/P4961) | 普及- | 网格搜索 / BFS | 雷/空格/数字分类 + 八连通 BFS 统计“空” + 孤立数字计数（$O(nm)$） | [`P4961_minesweeper_3bv_bfs.cpp`](./templates/P4961_minesweeper_3bv_bfs.cpp) |
 | [B3642 二叉树的遍历](https://www.luogu.com.cn/problem/B3642) | 入门 | 二叉树 | 静态数组存左右儿子 + 前/中/后序递归遍历（$O(n)$） | [`B3642_binary_tree_traversal.cpp`](./templates/B3642_binary_tree_traversal.cpp) |
 | 树上 DFS 序最早/最晚访问位置（多测通用） | 普及- | 树上 DFS | 双向边 + `fa` 判回头；`fast = depth`，`late = n - sz + 1`（$O(\sum n)$） | [`tree_dfs_order_earliest_latest.cpp`](./templates/tree_dfs_order_earliest_latest.cpp) |
+| [P1006 [NOIP 2008 提高组] 传纸条](https://www.luogu.com.cn/problem/P1006) | 普及+/提高 | 对角线 DP | 双路径按步数 $s = x + y$ 分层 DP，强制 $x_1 < x_2$ 避交（$O((m+n)m^2)$） | [`P1006_pass_note_diagonal_dp.cpp`](./templates/P1006_pass_note_diagonal_dp.cpp) |
+| [P2879 [USACO07JAN] Tallest Cow S](https://www.luogu.com.cn/problem/P2879) | 普及- | 贪心 / 一维差分 | 区间不交叉只嵌套 $\implies$ `set` 去重 + 开区间 $[l+1, r-1]$ 差分减 $1$（$O(N + R\log R)$） | [`P2879_tallest_cow_diff.cpp`](./templates/P2879_tallest_cow_diff.cpp) |
+| [P1638 逛画展](https://www.luogu.com.cn/problem/P1638) | 普及- | 双指针 / 滑动窗口 | 普通数组 `cnt[2005]` 维护画师种类数，满 $m$ 种左缩求最短区间（$O(n)$） | [`P1638_art_exhibition_sliding_window.cpp`](./templates/P1638_art_exhibition_sliding_window.cpp) |
+| [P1094 [NOIP 2007 普及组] 纪念品分组](https://www.luogu.com.cn/problem/P1094) | 普及- | 左右对撞双指针 | 价格排序后最轻配最重，配不下则最重独占一组（$O(n\log n)$） | [`P1094_souvenir_two_pointers.cpp`](./templates/P1094_souvenir_two_pointers.cpp) |
+| [P3029 [USACO11NOV] Cow Lineup S](https://www.luogu.com.cn/problem/P3029) | 普及/提高- | 排序 + 滑动窗口 | 按坐标 $x$ 排序 + 哈希表统计大编号品种，最小化坐标跨度 $x_r - x_l$（$O(n\log n)$） | [`P3029_cow_lineup_sliding_window.cpp`](./templates/P3029_cow_lineup_sliding_window.cpp) |
+| [P3143 [USACO16OPEN] Diamond Collector S](https://www.luogu.com.cn/problem/P3143) | 普及/提高- | 双指针 + 后缀最值 | 双指针求单段最长 `len[i]` + 倒序后缀最大值 `suf[]` 拼接两段（$O(n\log n)$） | [`P3143_diamond_collector_two_pointers_suffix.cpp`](./templates/P3143_diamond_collector_two_pointers_suffix.cpp) |
 
 ---
 
@@ -112,3 +120,7 @@
   - **禁止对整数除法套 `ceil`/`floor`**：`ceil(B / A)` 会先截断成整数，必须先转浮点或手写纯整数 `ceil_div`/`floor_div`；且区间收紧为 `lo = max`、`hi = min`（`P1023`）。
   - **大网格 Flood Fill 优先 BFS**：$1000 \times 1000$ 网格连通块用队列 BFS 防递归爆栈，且按题意严格区分 4 方向与 8 方向（`P4961`）。
   - **树边默认双向 + 多测禁用全量 `memset`**：无向树边一律建双向边并在 DFS 中传 `fa`；多测严禁 `memset(..., sizeof ...)` 清空大数组，改按 `1 .. n` 局部清空或直接赋值覆盖。
+- **对角线 DP、开区间差分与双指针防坑**：
+  - **矩形网格 DP 务必用非方阵自测**：官方样例常给 $m = n$ 方阵掩盖变量混用，对角线 DP 列约束 $1 \le s - x \le n$ 的下界是 `max(1, s - n)` 而非 `s - m`（`P1006`）。
+  - **差分看清开闭区间与输入顺序**：开区间 $(l, r)$ 减 $1$ 是 `d[l + 1]--, d[r]++`（切勿写成闭区间 `d[l]--, d[r + 1]++`），无序区间先 `swap` 再 `set` 去重（`P2879`）。
+  - **滑动窗口三查**：核对输出的是最优左端点 `best_l` 而非滑到末尾的 `l`；核对 $100\%$ 数据规模防数组开小 RE；值域小（如 $m \le 2000$）直接用数组计数替代 `unordered_map` 防 TLE（`P1638`、`P3029`、`P3143`）。
