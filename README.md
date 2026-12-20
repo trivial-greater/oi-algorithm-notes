@@ -34,10 +34,12 @@
     - 线性插值 + 一次不等式整数可行域及 5 处真实踩坑复盘（`P1023`）、扫雷 3bv 八连通 Flood Fill BFS 防爆栈（`P4961`）、二叉树 4 种存储方式对比与遍历（`B3642`）、树上 DFS 序最早/最晚位置及双向边/多测 `memset` 避坑、网络流与费用流零基础概念与洛谷刷题路线（`P3376`、`P3381`、`P3386`、`P2756`）
 12. **[12. 双路径对角线 DP、嵌套区间差分与双指针专题](./docs/12-diagonal-dp-difference-array-and-two-pointers.md)**
     - 双路径对角线 DP 与非方阵 `s - m` vs `s - n` 真实反例复盘（`P1006`）、嵌套区间套娃递减链直觉证明与开区间去重差分（`P2879`）、双指针四大经典模型（`P1638` 同向滑动窗口、`P1094` 左右对撞、`P3029` 坐标排序滑窗、`P3143` 双指针 + 后缀最值拼接）及高频踩坑复盘
+13. **[13. 背包 DP 进阶变形（值域互换分组背包、完全 + 0-1 混合背包）与环形取模模拟](./docs/13-knapsack-dp-variations-and-cyclic-simulation.md)**
+    - 状态与值域互换乘法分组背包 + 截断防溢出与双上界剪枝（`P5365`）、环形模拟按有楼梯房间数 `(v - 1) % s[x] + 1` 取模及 5 处连环 Bug 复盘（`P1076`）、飞扬的小鸟完全背包 + 0-1 下降混合 DP 推导与二维爆内存（1.6 GB / 767 MB / 160 MB）MLE 复盘（`P1941`）
 
 ---
 
-### 二、精选洛谷题单与 C++ 模板（`templates/`，共 45 题 · 46 份模板）
+### 二、精选洛谷题单与 C++ 模板（`templates/`，共 48 题 · 49 份模板）
 
 | 题号与链接 | 难度 | 专题 | 核心套路 | C++ 模板 |
 | :--- | :---: | :---: | :--- | :--- |
@@ -86,6 +88,9 @@
 | [P1094 [NOIP 2007 普及组] 纪念品分组](https://www.luogu.com.cn/problem/P1094) | 普及- | 左右对撞双指针 | 价格排序后最轻配最重，配不下则最重独占一组（$O(n\log n)$） | [`P1094_souvenir_two_pointers.cpp`](./templates/P1094_souvenir_two_pointers.cpp) |
 | [P3029 [USACO11NOV] Cow Lineup S](https://www.luogu.com.cn/problem/P3029) | 普及/提高- | 排序 + 滑动窗口 | 按坐标 $x$ 排序 + 哈希表统计大编号品种，最小化坐标跨度 $x_r - x_l$（$O(n\log n)$） | [`P3029_cow_lineup_sliding_window.cpp`](./templates/P3029_cow_lineup_sliding_window.cpp) |
 | [P3143 [USACO16OPEN] Diamond Collector S](https://www.luogu.com.cn/problem/P3143) | 普及/提高- | 双指针 + 后缀最值 | 双指针求单段最长 `len[i]` + 倒序后缀最大值 `suf[]` 拼接两段（$O(n\log n)$） | [`P3143_diamond_collector_two_pointers_suffix.cpp`](./templates/P3143_diamond_collector_two_pointers_suffix.cpp) |
+| [P5365 [SNOI2017] 英雄联盟](https://www.luogu.com.cn/problem/P5365) | 普及+/提高 | 分组背包 DP | 状态与值域互换（花费作容量、策略数作 DP 值）+ `min(M, ...)` 截断防溢出 + 双上界剪枝 | [`P5365_lol_grouped_knapsack.cpp`](./templates/P5365_lol_grouped_knapsack.cpp) |
+| [P1076 [NOIP 2012 普及组] 寻宝](https://www.luogu.com.cn/problem/P1076) | 普及- | 环形模拟 | 按当前层楼梯数 `(v - 1) % s[x] + 1` 防余 `0` 死循环 + 先判起点再移动（$O(NM)$） | [`P1076_treasure_hunt_simulation.cpp`](./templates/P1076_treasure_hunt_simulation.cpp) |
+| [P1941 [NOIP 2014 提高组] 飞扬的小鸟](https://www.luogu.com.cn/problem/P1941) | 普及+/提高 | 混合背包 DP | 上升完全背包（算到 $m+X_i$ 压回 $m$）+ 后做 0-1 下降 + 最后清管道 + 滚动数组（$O(nm)$） | [`P1941_flappy_bird_knapsack_dp.cpp`](./templates/P1941_flappy_bird_knapsack_dp.cpp) |
 
 ---
 
@@ -124,3 +129,7 @@
   - **矩形网格 DP 务必用非方阵自测**：官方样例常给 $m = n$ 方阵掩盖变量混用，对角线 DP 列约束 $1 \le s - x \le n$ 的下界是 `max(1, s - n)` 而非 `s - m`（`P1006`）。
   - **差分看清开闭区间与输入顺序**：开区间 $(l, r)$ 减 $1$ 是 `d[l + 1]--, d[r]++`（切勿写成闭区间 `d[l]--, d[r + 1]++`），无序区间先 `swap` 再 `set` 去重（`P2879`）。
   - **滑动窗口三查**：核对输出的是最优左端点 `best_l` 而非滑到末尾的 `l`；核对 $100\%$ 数据规模防数组开小 RE；值域小（如 $m \le 2000$）直接用数组计数替代 `unordered_map` 防 TLE（`P1638`、`P3029`、`P3143`）。
+- **背包变形、环形取模与二维 DP 内存防坑**：
+  - **大目标小花费做值域互换**：目标值达 $10^{17}$ 而总花费 $\le 2.5 \times 10^5$ 时，把花费设成背包容量；乘法背包用 `min(M, ...)` 截断防爆 `long long`（`P5365`）。
+  - **环形有效元素取模防余 `0` 死循环**：对每圈有效个数 `s` 取模一律写 `(v - 1) % s + 1`，且起点有效时先判断再移步（`P1076`）。
+  - **二维 DP 开数组先算字节数 + 规范 `memset` / `cin`**：谨防 `#define int long long` 或把 `1e4` 错写成 `1e5` 导致二维数组直接 MLE；`memset(..., 0x3f)` 须严格匹配 `0x3f3f3f3f`（`int`）或 `0x3f3f3f3f3f3f3f3fLL`（`long long`）；`cin >> p >> a[p]` 必须拆成两句避免 C++14 求值顺序 UB（`P1941`）。
